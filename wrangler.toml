@@ -6,7 +6,7 @@ directory = "./public"
 
 [[kv_namespaces]]
 binding = "DATA"
-id = "你的KV_ID"
+id = "c94c90c8847b45ff9672a4f509eafa2f"
 
 [vars]
 ADMIN_TOKEN = "change-me-please"
