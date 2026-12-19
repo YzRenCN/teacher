@@ -1,4 +1,4 @@
-name = "teacher"
+name = "teacher-hub"
 compatibility_date = "2025-01-01"
 
 [assets]
