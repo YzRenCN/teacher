@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>江都实验初中 · 初二教师资源整合</title>
+<link rel="stylesheet" href="styles.css" />
+<script src="config.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">师</div>
+    <div class="brand-text">
+      <h1>江都实验初中 · 初二</h1>
+      <p>教师资源整合 · 校园云图</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span class="stat" id="stat-count">加载中…</span>
+    <button class="btn ghost" id="open-submit">＋ 提交信息</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- 搜索 / 筛选 -->
+  <section class="card search-card">
+    <div class="search-row">
+      <div class="search-input">
+        <span class="icon">🔍</span>
+        <input id="q-name" type="search" placeholder="搜索姓名 / 学科 / 简介…" autocomplete="off" />
+      </div>
+      <select id="q-class"><option value="">全部班级</option></select>
+      <select id="q-subject"><option value="">全部学科</option></select>
+      <select id="q-status"><option value="">全部状态</option></select>
+      <button class="btn ghost" id="q-reset">重置</button>
+    </div>
+    <div class="active-filters" id="active-filters"></div>
+  </section>
+
+  <!-- 校园导航：高德地图 + 楼层可视化 -->
+  <section class="card campus-card">
+    <div class="campus-left">
+      <div class="section-head">
+        <h2>校园位置</h2>
+        <span class="hint" id="map-hint">江都实验初中（初二部）</span>
+      </div>
+      <div class="map-box">
+        <div id="amap"></div>
+        <div id="amap-fallback" class="map-fallback" hidden>
+          <div>
+            <div style="font-size:36px">🗺️</div>
+            <p>高德地图未配置</p>
+            <small>请在 public/config.js 中填入高德 Key 与坐标</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="campus-right">
+      <div class="section-head">
+        <h2>楼层可视化</h2>
+        <span class="hint">点击班级即可筛选该班老师</span>
+      </div>
+      <div class="tab-row" id="building-tabs"></div>
+      <div class="tab-row" id="floor-tabs"></div>
+      <div class="rooms" id="rooms"></div>
+    </div>
+  </section>
+
+  <!-- 教师列表 -->
+  <section class="list-section">
+    <div class="section-head">
+      <h2>教师列表</h2>
+      <span class="hint" id="list-count"></span>
+    </div>
+    <div class="grid" id="teacher-list"></div>
+  </section>
+
+</main>
+
+<!-- 提交信息弹窗 -->
+<div class="modal-mask" id="submit-modal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3>提交 / 修正教师信息</h3>
+      <button class="modal-close" id="close-submit">✕</button>
+    </div>
+    <p class="modal-tip">提交后由管理员审核，确认无误再更新到数据文件中。带 * 为必填。</p>
+    <form id="submit-form" class="form-grid">
+      <label>姓名 *<input name="name" required maxlength="20" /></label>
+      <label>性别
+        <select name="gender">
+          <option value="男">男</option>
+          <option value="女">女</option>
+          <option value="">不详</option>
+        </select>
+      </label>
+      <label>年龄<input name="age" type="number" min="18" max="90" /></label>
+      <label>状态
+        <select name="status">
+          <option value="在职">在职</option>
+          <option value="请假">请假</option>
+          <option value="退休">退休</option>
+          <option value="调离">调离</option>
+        </select>
+      </label>
+      <label>任教学科<input name="subject" maxlength="20" /></label>
+      <label>所教班级<input name="classes" placeholder="多个用 / 分隔，如 初二(13)班/初二(14)班" /></label>
+      <label>位置<input name="location" placeholder="如 北楼-1-101" /></label>
+      <label>照片文件名<input name="photo" placeholder="如 zhangsan.jpg（可留空）" /></label>
+      <label class="full">简介 / 备注<input name="bio" maxlength="120" /></label>
+      <label class="full">提交说明<input name="note" placeholder="例如：该老师已调岗 / 电话有误" /></label>
+      <div class="form-actions full">
+        <button type="button" class="btn ghost" id="cancel-submit">取消</button>
+        <button type="submit" class="btn primary">提交</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

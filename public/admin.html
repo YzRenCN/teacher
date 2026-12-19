@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>管理后台 · 江都实验初中初二</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .admin-wrap{max-width:960px;margin:40px auto;padding:0 20px;}
+  .admin-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+  .admin-bar input{flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;}
+  .sub-item{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .sub-item h4{margin:0 0 8px;font-size:15px;}
+  .sub-row{font-size:13px;color:#475569;margin:2px 0;}
+  .sub-row b{color:#1f2937;font-weight:600;}
+  .sub-actions{display:flex;gap:8px;margin-top:12px;}
+  .code-line{background:#f8fafc;border:1px dashed var(--border);border-radius:8px;padding:8px 10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;margin-top:10px;color:#334155;}
+</style>
+</head>
+<body>
+<div class="admin-wrap">
+  <h1 style="font-size:20px;margin-bottom:6px;">管理后台</h1>
+  <p style="color:var(--muted);font-size:13px;margin:0 0 22px;">
+    查看访客提交的信息 → 复制成 txt 行 → 粘贴进 <code>public/data/teachers.txt</code> → 重新部署。
+  </p>
+
+  <div class="admin-bar">
+    <input id="token" type="password" placeholder="管理员令牌 (ADMIN_TOKEN)" />
+    <button class="btn primary" id="load">加载待审核提交</button>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+function toTxtLine(d) {
+  const f = (v) => (v ?? '').toString().trim().replace(/\|/g, '／');
+  return [
+    f(d.name), f(d.gender), f(d.age), f(d.status), f(d.subject),
+    f(d.classes), f(d.photo), f(d.location), f(d.bio),
+  ].join('|');
+}
+
+$('#load').addEventListener('click', async () => {
+  const token = $('#token').value.trim();
+  if (!token) return alert('请输入管理员令牌');
+  const box = $('#list');
+  box.innerHTML = '<p style="color:var(--muted)">加载中…</p>';
+
+  try {
+    const res = await fetch('/api/pending', {
+      headers: { Authorization: 'Bearer ' + token },
+    });
+    if (res.status === 401) {
+      box.innerHTML = '<p style="color:#b91c1c">令牌错误或无权限</p>';
+      return;
+    }
+    const data = await res.json();
+    const items = data.items || [];
+    if (!items.length) {
+      box.innerHTML = '<p style="color:var(--muted)">暂无待审核提交</p>';
+      return;
+    }
+    box.innerHTML = items.map((it) => `
+      <div class="sub-item">
+        <h4>${esc(it.name)} <span class="tag">${esc(it.status || '')}</span></h4>
+        <div class="sub-row"><b>性别</b> ${esc(it.gender || '—')} · <b>年龄</b> ${esc(it.age || '—')}</div>
+        <div class="sub-row"><b>学科</b> ${esc(it.subject || '—')}</div>
+        <div class="sub-row"><b>班级</b> ${esc(it.classes || '—')}</div>
+        <div class="sub-row"><b>位置</b> ${esc(it.location || '—')}</div>
+        <div class="sub-row"><b>照片</b> ${esc(it.photo || '—')}</div>
+        <div class="sub-row"><b>简介</b> ${esc(it.bio || '—')}</div>
+        <div class="sub-row"><b>提交说明</b> ${esc(it.note || '—')}</div>
+        <div class="sub-row"><b>时间</b> ${new Date(it.ts).toLocaleString()}</div>
+        <div class="code-line">${esc(toTxtLine(it))}</div>
+        <div class="sub-actions">
+          <button class="btn ghost" onclick="copyLine(this)">复制为 txt 行</button>
+          <button class="btn ghost" onclick="removeItem('${esc(it.key)}')">删除</button>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) {
+    box.innerHTML = '<p style="color:#b91c1c">加载失败：' + esc(e.message) + '</p>';
+  }
+});
+
+window.copyLine = (btn) => {
+  const text = btn.closest('.sub-item').querySelector('.code-line').textContent;
+  navigator.clipboard.writeText(text).then(
+    () => { btn.textContent = '已复制 ✓'; setTimeout(() => (btn.textContent = '复制为 txt 行'), 1500); },
+    () => alert(text)
+  );
+};
+
+window.removeItem = async (key) => {
+  const token = $('#token').value.trim();
+  if (!confirm('确定删除这条提交？')) return;
+  const res = await fetch('/api/pending', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ key }),
+  });
+  if (res.ok) {
+    alert('已删除，请重新加载列表');
+  } else {
+    alert('删除失败');
+  }
+};
+</script>
+</body>
+</html>
