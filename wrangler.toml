@@ -1,13 +1,12 @@
-name = "teacher"
+name = "teacher-hub"
 compatibility_date = "2025-01-01"
-pages_build_output_dir = "public"
 
-# 在 Cloudflare 控制台 → Workers & Pages → KV 创建命名空间后
-# 把 id 填到这里（本地开发也要填）
+[assets]
+directory = "./public"
+
 [[kv_namespaces]]
 binding = "DATA"
-id = "REPLACE_WITH_YOUR_KV_ID"
+id = "你的KV_ID"
 
-# 管理员令牌（建议改用 secret，见教程第 3 步）
 [vars]
 ADMIN_TOKEN = "change-me-please"
